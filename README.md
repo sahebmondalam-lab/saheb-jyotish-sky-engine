@@ -52,6 +52,15 @@ python3 -m jyotish festivals --year 2026 --place delhi --lang en
 python3 -m jyotish eclipses --year 2026 --place kolkata --lang en
 # Kundli matching: Ashtakoota Guna Milan (36 points) + Manglik for two people
 python3 -m jyotish match --date1 1992-01-27 --time1 14:30 --place1 kolkata --date2 1994-08-15 --time2 09:10 --place2 delhi --lang en
+# Rashifal (Gochar horoscope): a sign, a birth chart, or all 12 signs; day / week / month
+python3 -m jyotish rashifal --sign Mesha --period week --lang en
+python3 -m jyotish rashifal --birth-date 2017-05-25 --birth-time 07:00 --birth-lat 22.10 --birth-lon 88.30 --lang bn
+
+# Muhurta: Choghadiya, Hora, Panchak, Gandmool of a day
+python3 -m jyotish muhurta --date 2026-11-21 --place kolkata --lang en
+
+# (Yogini dasha, Bhava Chalit, Arudha padas and Gandmool are inside every kundli)
+
 # Shadbala (six-fold planetary strength; also inside every kundli that has a birth time)
 python3 -m jyotish shadbala --date 2017-05-25 --time 07:00 --place kolkata --lang en
 # everything that happens in the sky on one day: Purnima/Amavasya moments, Sankranti, retrograde turns, tithi/nakshatra/yoga timeline

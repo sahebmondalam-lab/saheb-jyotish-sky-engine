@@ -85,6 +85,22 @@ def main(argv=None) -> int:
     sb.add_argument("--name", default="")
     _add_place_args(sb)
 
+    rf = sub.add_parser("rashifal", help="rashifal (Gochar horoscope) for a day/week/month: for a Moon sign (--sign), for a birth chart (--birth-date ...), or all 12 signs")
+    rf.add_argument("--sign", default=None, help="Moon sign: 1-12, Mesha..Meena or Aries..Pisces (Bengali names also work)")
+    rf.add_argument("--period", choices=["day", "week", "month"], default="day")
+    rf.add_argument("--date", default=None, help="first day (default today)")
+    rf.add_argument("--birth-date", default=None)
+    rf.add_argument("--birth-time", default=None)
+    rf.add_argument("--birth-place", default=None)
+    rf.add_argument("--birth-lat", type=float, default=None)
+    rf.add_argument("--birth-lon", type=float, default=None)
+    rf.add_argument("--birth-tz", default=None)
+    _add_place_args(rf)
+
+    mu = sub.add_parser("muhurta", help="Choghadiya, Hora, Panchak and Gandmool of a day for a place")
+    mu.add_argument("--date", default=None, help="date (default today)")
+    _add_place_args(mu)
+
     gm = sub.add_parser("match", help="kundli matching: Ashtakoota Guna Milan (36 points) + Manglik for two people (--date1/--time1/--place1 ... --date2 ...)")
     for n in ("1", "2"):
         gm.add_argument(f"--date{n}", required=True)
@@ -128,6 +144,21 @@ def main(argv=None) -> int:
                 _dump(api.panchang(args.date, **place))
             else:
                 sys.stdout.write(api.report("panchang", args.lang, date=args.date, **place))
+            return 0
+        if args.cmd == "rashifal":
+            kw = dict(sign=args.sign, period=args.period, date=args.date, birth_date=args.birth_date, birth_time=args.birth_time, birth_place=args.birth_place,
+                      birth_lat=args.birth_lat, birth_lon=args.birth_lon, birth_tz=args.birth_tz)
+            kw = {**kw, **{k: v for k, v in place.items()}}
+            if args.json:
+                _dump(api.rashifal(**kw))
+            else:
+                sys.stdout.write(api.report("rashifal", args.lang, **kw))
+            return 0
+        if args.cmd == "muhurta":
+            if args.json:
+                _dump(api.muhurta(args.date, **place))
+            else:
+                sys.stdout.write(api.report("muhurta", args.lang, date=args.date, **place))
             return 0
         if args.cmd == "eclipses":
             if args.json:

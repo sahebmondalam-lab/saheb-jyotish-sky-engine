@@ -451,6 +451,16 @@ def kundli(date: str, time: Optional[str] = None, place: Optional[str] = None, l
     _hd = hindu_day_of_birth(c)
     out["hindu_calendar"] = {**_HC.safe_describe(_hd, loc), "hindu_day_note": "Hindu day = sunrise to sunrise; a birth before local sunrise belongs to the previous civil date's Hindu day."}
     out["grahan"] = _grahan_block(c)
+    from . import api_extra as _X, muhurta as _MU
+    out["yogini_dasha"] = _X.yogini_json(c, tzo, njd)
+    out["gandmool_at_birth"] = {"birth_nakshatra_is_gandmool": _MU.is_gandmool(c["planets"]["Moon"]["nakshatra"]),
+                                "note": "Gandmool: birth in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati; traditionally a shanti puja is advised (belief, not science)."}
+    out["panchak_at_birth"] = _MU.is_panchak(c["planets"]["Moon"]["sidereal"])
+    if not unknown:
+        try:
+            out.update(_X.bhava_json(c, loc))
+        except (ValueError, OverflowError) as e:
+            out["bhava_chalit"] = {"available": False, "reason": str(e)}
     if not unknown:
         try:
             out["shadbala"] = _shadbala_json(c, loc)
@@ -524,7 +534,13 @@ def report(kind: str, lang: str = "both", **kw) -> str:
             start = resolve_date(kw["date"], kw.get("calendar") or "auto", []).isoformat() if kw.get("date") else datetime.now(timezone.utc).date().isoformat()
             lst, ttl = EC.next_eclipses(start, int(kw.get("count", 4)), kw.get("ecl_kind")), f"Next eclipses after {start}"
         return render_eclipses(lst, ttl, lang, None)
+    if kind == "rashifal":
+        from .report_extra import render_rashifal
+        return render_rashifal(rashifal(**{k: v for k, v in kw.items() if k != "name"}), lang)
     loc = resolve_location(kw.get("place"), kw.get("lat"), kw.get("lon"), kw.get("tz"), kw.get("calendar"))
+    if kind == "muhurta":
+        from .report_extra import render_muhurta
+        return render_muhurta(muhurta(kw.get("date"), kw.get("place"), kw.get("lat"), kw.get("lon"), kw.get("tz"), kw.get("calendar"), kw.get("now")), lang)
     if kind == "panchang":
         d = resolve_date(kw["date"], loc.calendar, loc.notes) if kw.get("date") else _today(loc)
         _prep(loc, d.year)
@@ -581,7 +597,19 @@ def report(kind: str, lang: str = "both", **kw) -> str:
         from . import shadbala as SB
         c = build_chart(local_dt, loc, kw.get("name", ""))
         return render_shadbala(SB.shadbala(c, loc), lang)
-    raise ValueError("kind must be kundli, panchang, sky, day, calendar, festivals, eclipses, guna_milan or shadbala")
+    raise ValueError("kind must be kundli, panchang, sky, day, calendar, festivals, eclipses, guna_milan, shadbala, rashifal or muhurta")
+
+
+def rashifal(*a, **k) -> Dict:
+    """Rashifal (Gochar horoscope) for a Moon sign, a birth chart, or all 12 signs; period day|week|month. See api_extra.rashifal."""
+    from . import api_extra
+    return api_extra.rashifal(*a, **k)
+
+
+def muhurta(*a, **k) -> Dict:
+    """Choghadiya, Hora, Panchak and Gandmool of a day. See api_extra.muhurta."""
+    from . import api_extra
+    return api_extra.muhurta(*a, **k)
 
 
 def _has_place(kw: Dict) -> bool:

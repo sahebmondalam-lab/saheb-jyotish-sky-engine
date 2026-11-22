@@ -38,4 +38,5 @@ traditional ideas, written for this project in English and Bengali.
   rule, Indian National Calendar (Calendar Reform Committee 1957), Bangla Academy revised calendar (1966/1987).
 - Eclipses: Meeus, Astronomical Algorithms (ch. 47 Moon, ch. 54 eclipse geometry ideas); Danjon rule for the Earth's shadow; reference list of 2017-2027 eclipses from the NASA/timeanddate catalogue.
 - Guna Milan tables: onlinejyotish.com, aaps.space (yoni matrix), dekhopanchang.com, hindutone, astromedha, muthu, vedtara, jagannathhora (see comments in jyotish/matching.py).
+- Rashifal/Gochar favourable houses, Chandrashtama, Tara Bala: classical Gochar texts as summarised in common almanacs; Choghadiya tables: hindutone.com and a second almanac; Yogini dasha: saravali.github.io; Bhava Chalit (Sripati) and Arudha padas (Jaimini Upadesa Sutras) from standard texts.
 - Shadbala: Brihat Parashara Hora Shastra ch. 27 (translation by R. Santhanam, as reproduced on barbarapijan.com), saravali.github.io (Ayana and Kala bala), dekhopanchang.com.

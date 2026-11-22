@@ -32,6 +32,9 @@ computer and paste the JSON back. **Never invent the numbers yourself.**
 | Festival dates of a year (Diwali, Holi, Durga Puja, Janmashtami, every Ekadashi, Purnima, Amavasya, Sankranti) | `python3 -m jyotish festivals --year YYYY --place <city> --json` |
 | Eclipses (Surya/Chandra Grahan): all of a year or the next ones, visible at a place or not | `python3 -m jyotish eclipses --year YYYY --place <city> --json` (or `--date YYYY-MM-DD --count 4`) |
 | Marriage matching: Ashtakoota Guna Milan (36) + Manglik | `python3 -m jyotish match --date1 .. --time1 .. --place1 .. --date2 .. --time2 .. --place2 .. --json` (person 1 = groom unless `--person1-is bride`) |
+| Daily/weekly/monthly horoscope (rashifal) | `python3 -m jyotish rashifal --sign .. --period day|week|month --json` (or `--birth-date/--birth-time/--birth-lat/--birth-lon` for Tara Bala) |
+| Good/bad time of a day (Choghadiya, Hora, Panchak, Gandmool) | `python3 -m jyotish muhurta --date .. --place .. --json` |
+| Yogini dasha, Bhava Chalit, Arudha padas | inside the kundli JSON/report: `yogini_dasha`, `bhava_chalit`, `arudha_padas` |
 | Planet strength (Shadbala, six-fold) | `python3 -m jyotish shadbala --date .. --time .. --place .. --json` (the kundli JSON/report already contains `shadbala` and `grahan`) |
 | Panchang, tithi, Rahu Kaal, muhurta for a day | `python3 -m jyotish panchang --date YYYY-MM-DD --place <city> --json` |
 | Which cities are built in | `python3 -m jyotish places` |

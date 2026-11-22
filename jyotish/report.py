@@ -330,6 +330,21 @@ def render_kundli(chart: Dict, fc: Optional[Dict], lang: str, now_jd: float, loc
         except (ValueError, OverflowError):
             pass
 
+    try:
+        from . import muhurta as _MU, yogini as _YG
+        from .report_extra import bhava_block, yogini_block
+        from . import api_extra as _X
+        yogini_block(o, _X.yogini_json(chart, loc.tz, now_jd))
+        _mn = chart["planets"]["Moon"]
+        if _MU.is_gandmool(_mn["nakshatra"]):
+            o.add("Gandmool birth: the Moon is in a Gandmool nakshatra (traditionally a shanti puja is advised; belief, not science).",
+                  "গণ্ডমূলে জন্ম: চন্দ্র গণ্ডমূল নক্ষত্রে (ঐতিহ্যগতভাবে শান্তি-পূজার পরামর্শ; বিশ্বাস, বিজ্ঞান নয়)।",
+                  "गण्डमूल में जन्म: चंद्र गण्डमूल नक्षत्र में (परंपरा में शांति पूजा; मान्यता, विज्ञान नहीं)।")
+        if chart["meta"].get("birth_time_known", True):
+            bhava_block(o, _X.bhava_json(chart, loc))
+    except (ValueError, OverflowError):
+        pass
+
     _title(o, "Numerology", "সংখ্যাতত্ত্ব", "अंक ज्योतिष")
     nu = chart["numerology"]
     for key, en_l, bn_l, hi_l in (("mulank", "Birth number (Mulank)", "মূলাঙ্ক", "मूलांक"),

@@ -51,7 +51,11 @@ INSTRUCTIONS = (
     "whether it is visible there. Never recall eclipse dates from memory. KUNDLI MATCHING / marriage compatibility / Guna Milan / Manglik: call "
     "jyotish_match with both people's date, time and place (person_a is the groom by default); say plainly it is a traditional belief system, "
     "not a basis for a marriage decision, and that tables differ slightly between almanacs. PLANET STRENGTH: jyotish_kundli already contains "
-    "shadbala; jyotish_shadbala gives it alone. Its totals are for comparing planets within one chart, not exact values."
+    "shadbala; jyotish_shadbala gives it alone. Its totals are for comparing planets within one chart, not exact values. "
+    "(12) RASHIFAL / daily, weekly or monthly horoscope / 'how will my day be': call jyotish_rashifal with the Moon sign (sign) or the birth date, time and place "
+    "(birth_*), and the day. Say it is traditional Gochar belief, not science, and never promise outcomes. GOOD/BAD TIME OF THE DAY (Choghadiya, Hora, "
+    "Rahu Kaal is in jyotish_panchang, Panchak, Gandmool): call jyotish_muhurta with the date and place. Yogini dasha, Bhava Chalit, Arudha padas "
+    "and Gandmool are inside jyotish_kundli."
 )
 
 _PLACE_PROPS = {
@@ -122,6 +126,19 @@ TOOLS = [
          "person_b": {"type": "object", "description": "same fields as person_a"},
          "a_role": {"type": "string", "enum": ["groom", "bride"], "description": "role of person_a (default groom)"},
          "calendar": _PLACE_PROPS["calendar"], **_FORMAT_PROPS}}},
+    {"name": "jyotish_rashifal",
+     "description": "Rashifal (horoscope) from Gochar: star rating (1-5) per day for a day, week (7 days) or month (30 days), with the Moon's house theme, Chandrashtama, Tara Bala (when the birth nakshatra is known), best and careful days, lucky colour and number. Give sign (1-12, Mesha..Meena, Aries..Pisces) OR birth_date + birth_time + birth place/coordinates; with neither, all 12 signs are returned. Traditional belief, not science.",
+     "inputSchema": {"type": "object", "properties": {
+         "sign": {"type": "string", "description": "Moon sign (rashi): 1-12, Mesha..Meena, Aries..Pisces or the Bengali name."},
+         "period": {"type": "string", "enum": ["day", "week", "month"]},
+         "date": {"type": "string", "description": "First day of the forecast (default today)."},
+         "birth_date": {"type": "string"}, "birth_time": {"type": "string"}, "birth_place": {"type": "string"},
+         "birth_latitude": {"type": "number"}, "birth_longitude": {"type": "number"}, "birth_timezone": {"type": "string"},
+         **_PLACE_PROPS, **_FORMAT_PROPS}}},
+    {"name": "jyotish_muhurta",
+     "description": "Auspicious/inauspicious timing of one day for a place: Choghadiya (8 day and 8 night slots: Amrit, Shubh, Labh, Char, Rog, Kaal, Udveg), Hora (24 planetary hours), Panchak and Gandmool at sunrise, and the slot running now.",
+     "inputSchema": {"type": "object", "properties": {
+         "date": {"type": "string", "description": "Date (default today)."}, **_PLACE_PROPS, **_FORMAT_PROPS}}},
     {"name": "jyotish_places",
      "description": "List the built-in places with latitude, longitude and timezone.",
      "inputSchema": {"type": "object", "properties": {}}},
@@ -157,6 +174,16 @@ def call_tool(name: str, a: Dict[str, Any]) -> str:
                               **({**place} if has_place else {"calendar": a.get("calendar")}))
         return json.dumps(api.eclipses(a.get("year"), a.get("date"), int(a.get("count", 4)), a.get("kind"), **place) if has_place
                           else api.eclipses(a.get("year"), a.get("date"), int(a.get("count", 4)), a.get("kind")), ensure_ascii=False, indent=1)
+    if name == "jyotish_rashifal":
+        kw = dict(sign=a.get("sign"), period=a.get("period", "day"), date=a.get("date"), birth_date=a.get("birth_date"), birth_time=a.get("birth_time"),
+                  birth_place=a.get("birth_place"), birth_lat=a.get("birth_latitude"), birth_lon=a.get("birth_longitude"), birth_tz=a.get("birth_timezone"), **place)
+        if fmt == "text":
+            return api.report("rashifal", lang, **kw)
+        return json.dumps(api.rashifal(**kw), ensure_ascii=False, indent=1)
+    if name == "jyotish_muhurta":
+        if fmt == "text":
+            return api.report("muhurta", lang, date=a.get("date"), **place)
+        return json.dumps(api.muhurta(a.get("date"), **place), ensure_ascii=False, indent=1)
     if name == "jyotish_shadbala":
         if "date" not in a or "time" not in a:
             raise ValueError("date and time are required")

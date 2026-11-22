@@ -36,7 +36,7 @@ The "published" dates above were taken from widely available panchang/almanac da
 - Divisional charts D1-D60 follow Parashara's rules; tests check the classical navamsa starts (fire=Aries, earth=Capricorn, air=Libra, water=Cancer),
   hora, drekkana and trimsamsa boundaries. Some schools use different rules for a few charts (e.g. D60, D30 variants).
 - Jaimini karakas use the 7-karaka scheme (no Rahu). Remedies are traditional associations, not evidence.
-- Not yet included: Shadbala, Ashtakoota (Guna Milan) matching, Bhava Chalit, Arudha padas, Chara dasha, Yogini dasha.
+- Not yet included: Chara dasha, Ashtottari dasha, Sarvartha/Amrit Siddhi yogas (see the v0.5 section).
 
 ## Years 1-9999 (v0.3)
 - **Planets**: JPL Table 1 (1800-2050) and Table 2a (3000 BC-3000 AD) from the same Standish paper. Where both apply (1810-2050) they agree to
@@ -139,3 +139,19 @@ are disputed in the literature; the lagna depends on which time you trust.
   arithmetic), Cheshta uses (Seeghrochcha - mean of true and mean longitude) / 3, Sun's Ayana bala is doubled in Kala bala but not in Cheshta,
   Mercury is benefic unless it shares a sign with Sun, Mars, Saturn, Rahu or Ketu, special aspects are a continuous model, Yuddha bala is not
   included. I could not compare the totals with a commercial program, so use them to compare planets within one chart, not as exact values.
+
+## Rashifal, Muhurta, Yogini dasha, Bhava Chalit, Arudha (v0.5)
+- **Rashifal** is the classical Gochar method: each planet's transit counted as a house from the natal Moon sign, favourable houses per planet
+  (Sun 3,6,10,11; Moon 1,3,6,7,10,11; Mars 3,6,11; Mercury 2,4,6,8,10,11; Jupiter 2,5,7,9,11; Venus 1-5,8,9,11,12; Saturn 3,6,11; Rahu/Ketu 3,6,10,11 / 3,6,11),
+  Chandrashtama (Moon in the 8th, minus one star) and Tara Bala (nine-fold count from the birth nakshatra). The 1-5 stars are our own simple weighted count of
+  favourable transits (Jupiter/Saturn weigh 2, Moon 1.5, others 1); no almanac publishes the same number. It is a traditional belief, not science, and the
+  planet positions are exact but the meaning is not testable. Lucky colour/number come from the sign's ruling planet. Without a place, Kolkata decides the local day.
+- **Choghadiya** (tables verified against two almanac sources), **Hora** (planetary hours from sunrise/sunset, first hora = weekday lord), **Panchak**
+  (Moon in sidereal Kumbha or Meena, 300-360 deg) and **Gandmool** (Ashwini, Ashlesha, Magha, Jyeshtha, Mula, Revati) are computed from our sunrise/sunset
+  (about a minute of the real almanac sunrise; some almanacs use apparent sunrise with refraction offsets that differ by a minute or two).
+- **Yogini dasha**: 8 yoginis, 36-year cycle (Mangala 1 .. Sankata 8), start = (nakshatra number + 2) mod 8 with 0 = Mangala, balance from the Moon's position in the
+  nakshatra, antardasha = maha years x sub years / 36. 365.25-day year. Start rule cross-checked with saravali.github.io; not compared with commercial software.
+- **Bhava Chalit** uses the Sripati method (house centres from the ascendant and midheaven, boundaries at midpoints). Needs a birth time; other systems (Placidus, Koch) differ.
+- **Arudha padas** follow Jaimini's rule (count to the lord, same count again, then the 10th-from rule when the result lands in the 1st or 7th). Scorpio and Aquarius use
+  Mars and Saturn only; the dual-lord rule (Ketu/Rahu) is not applied, so those two cases can differ from software that applies it.
+- **Not implemented on purpose**: Sarvartha Siddhi and Amrit Siddhi yogas (our web sources disagreed), Yuddha bala in Shadbala, Chara and Ashtottari dasha.
