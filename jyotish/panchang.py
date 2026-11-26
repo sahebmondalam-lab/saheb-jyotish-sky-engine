@@ -14,7 +14,7 @@ NAK_LEN = 360.0 / 27.0
 
 
 def _angles(jd_ut: float):
-    ay = A.ayanamsa_lahiri(A.jd_to_tt(jd_ut))
+    ay = A.ayanamsa(A.jd_to_tt(jd_ut))
     sun_t = A.tropical_longitude("Sun", jd_ut)
     moon_t = A.tropical_longitude("Moon", jd_ut)
     return A.norm360(sun_t - ay), A.norm360(moon_t - ay)

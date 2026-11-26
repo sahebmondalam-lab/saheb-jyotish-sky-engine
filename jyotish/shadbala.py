@@ -301,7 +301,7 @@ def shadbala(chart: Dict, loc) -> Dict:
     jd = chart["meta"]["jd_ut"]
     T = A.centuries(A.jd_to_tt(jd))
     asc = chart["lagna"]["sidereal"]
-    ay = A.ayanamsa_lahiri(A.jd_to_tt(jd))
+    ay = A.ayanamsa(A.jd_to_tt(jd))
     mc = A.norm360(A.midheaven_tropical(jd, loc.lon) - ay)
     ctx = _time_context(chart, loc)
     rows = []

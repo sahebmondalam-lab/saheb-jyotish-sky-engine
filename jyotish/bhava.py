@@ -39,7 +39,7 @@ def house_of(lon: float, houses: List[Dict]) -> int:
 
 def chalit(chart: Dict, loc) -> Dict:
     asc = chart["lagna"]["sidereal"]
-    ay = A.ayanamsa_lahiri(A.jd_to_tt(chart["meta"]["jd_ut"]))
+    ay = A.ayanamsa(A.jd_to_tt(chart["meta"]["jd_ut"]))
     mc = A.norm360(A.midheaven_tropical(chart["meta"]["jd_ut"], loc.lon) - ay)
     hs = sripati_houses(asc, mc)
     rows = []

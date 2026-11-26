@@ -1,0 +1,32 @@
+# Saheb Jyotish Sky Engine - Copyright (c) Saheb Mondal
+# Licensed under CC BY-NC-SA 4.0 (see LICENSE and NOTICE). Credit to "Saheb Mondal" must be kept.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install (tzdata is only needed on Windows)
+        run: python -m pip install tzdata
+      - name: Run tests (offline)
+        env:
+          JYOTISH_OFFLINE: "1"
+        run: python -m unittest discover -s tests -v
+      - name: Smoke test the command line
+        env:
+          JYOTISH_OFFLINE: "1"
+        run: python -m jyotish sky --place kolkata --json

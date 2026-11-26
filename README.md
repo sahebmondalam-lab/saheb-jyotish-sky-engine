@@ -1,5 +1,7 @@
 # Saheb Jyotish Sky Engine · সাহেব জ্যোতিষ স্কাই ইঞ্জিন · साहेब ज्योतिष स्काई इंजन
 
+[![tests](https://github.com/sahebmondalam-lab/saheb-jyotish-sky-engine/actions/workflows/tests.yml/badge.svg)](https://github.com/sahebmondalam-lab/saheb-jyotish-sky-engine/actions/workflows/tests.yml)
+
 **Open Vedic astrology (Jyotish) + sky engine. Kundli, planets, nakshatra, panchang, dasha, forecast, in English, বাংলা and हिन्दी. Built so AI assistants can use it too.**
 
 Created by **Saheb Mondal (সাহেব মন্ডল / साहेब मंडल)** · License: **CC BY-NC-SA 4.0** (open, credit required, no commercial use, changes must stay open)
@@ -75,7 +77,7 @@ python3 -m jyotish kundli --date 1990-01-05 --time 06:10 --lat 23.81 --lon 90.41
 python3 -m jyotish kundli --date 1995-08-15 --time 14:30 --place kolkata --years 10 --json
 ```
 
-`--lang en | bn | hi | both (en+bn, default) | all (en+bn+hi)` · `--years N` forecast window · `--now YYYY-MM-DD` pretend date · `python3 -m jyotish places` lists built-in cities.
+`--ayanamsa lahiri (default) | krishnamurti | raman | fagan_bradley` (or env `JYOTISH_AYANAMSA`; calendar and festivals always use Lahiri) · `--lang en | bn | hi | both (en+bn, default) | all (en+bn+hi)` · `--years N` forecast window · `--now YYYY-MM-DD` pretend date · `python3 -m jyotish places` lists built-in cities.
 
 Library use:
 ```python
@@ -90,7 +92,7 @@ Run the tests: `python3 -m unittest discover -s tests -v`
 Give an AI this repository link and ask it to install it. Tools that can run commands (Claude Code, Codex, Cursor agents, Gemini CLI...) clone it, read [AGENTS.md](AGENTS.md) and then answer birth-date questions from exact calculation. Apps with MCP support can add it as a tool server: `jyotish mcp`. Plain chat windows that cannot run code or install anything cannot do this; for those, run the command yourself and paste the result. Full guide with honest limits: [docs/AI.md](docs/AI.md).
 
 ### Known limits
-Accurate for 1800-2050. Rahu/Ketu use the mean node. Lahiri ayanamsa only. Birth time must be exact for the Lagna. The engine knows the sky, not what happened in the world on a day. Details in [docs/ACCURACY.md](docs/ACCURACY.md).
+Accurate for 1800-2050. Rahu/Ketu use the mean node. Lahiri ayanamsa by default; Krishnamurti, Raman and Fagan-Bradley are selectable (only Lahiri is checked against a published chart). Birth time must be exact for the Lagna. The engine knows the sky, not what happened in the world on a day. Details in [docs/ACCURACY.md](docs/ACCURACY.md).
 
 ---
 

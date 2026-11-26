@@ -162,7 +162,9 @@ def sky(date: Optional[str] = None, time: Optional[str] = None, place: Optional[
     times = day_times(local_dt.date(), loc)
     return {"credit": credit_block(), "kind": "sky", "when_local": local_dt.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "when_utc": utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "julian_day_ut": round(jd, 6), "place": _loc_block(loc),
-            "ayanamsa_lahiri_deg": round(A.ayanamsa_lahiri(A.jd_to_tt(jd)), 5), "planets": pl,
+            "ayanamsa_lahiri_deg": round(A.ayanamsa_lahiri(A.jd_to_tt(jd)), 5),
+            "ayanamsa": {"system": A.active_ayanamsa(), "name": A.ayanamsa_label(), "degrees": round(A.ayanamsa(A.jd_to_tt(jd)), 5)},
+            "planets": pl,
             "panchang": _panchang_block(pc, loc.tz), "day_times": _times_block(times, loc.tz),
             "accuracy_note": "Sun/Moon/inner planets ~0.01-0.05 deg, Jupiter/Saturn ~0.03-0.2 deg, mean lunar node. Best for 1800-2050.",
             **_warnings(loc)}
@@ -194,7 +196,7 @@ def _safe_fest(d, loc):
         return []
 
 
-def hindu_calendar(date: Optional[str] = None, place: Optional[str] = None, lat: Optional[float] = None,
+def _hindu_calendar(date: Optional[str] = None, place: Optional[str] = None, lat: Optional[float] = None,
                    lon: Optional[float] = None, tz: Optional[str] = None, calendar: Optional[str] = None) -> Dict:
     """Hindu calendar for one day: lunar month (amanta/purnimanta, adhika), paksha, tithi, Vikram/Shaka/Kali, samvatsara,
     ritu, ayana, Bengali/Tamil/Malayalam/Odia/National solar dates, and the festivals of that day."""
@@ -207,7 +209,7 @@ def hindu_calendar(date: Optional[str] = None, place: Optional[str] = None, lat:
             **HC.safe_describe(d, loc), "festivals_on_this_day": _safe_fest(d, loc)}
 
 
-def festivals(year: Optional[int] = None, place: Optional[str] = None, lat: Optional[float] = None,
+def _festivals(year: Optional[int] = None, place: Optional[str] = None, lat: Optional[float] = None,
               lon: Optional[float] = None, tz: Optional[str] = None, calendar: Optional[str] = None) -> Dict:
     """All main Hindu festivals, Ekadashis, Purnimas, Amavasyas and Sankrantis of a Gregorian year."""
     from . import hindu_calendar as HC
@@ -217,6 +219,18 @@ def festivals(year: Optional[int] = None, place: Optional[str] = None, lat: Opti
     return {"credit": credit_block(), "kind": "festivals", "year": y, "place": _loc_block(loc), **_warnings(loc),
             "method": "Drik method (modern ephemeris, Lahiri) for the chosen place; alternative_dates lists other days almanacs may use",
             "festivals": [_fest_json(f) for f in HC.festivals_for_year(y, loc)]}
+
+
+def hindu_calendar(*a, **k) -> Dict:
+    """Hindu calendar (see _hindu_calendar). Always uses the Lahiri ayanamsa, whatever ayanamsa is active."""
+    with A.using_ayanamsa("lahiri"):
+        return _hindu_calendar(*a, **k)
+
+
+def festivals(*a, **k) -> Dict:
+    """Festival list (see _festivals). Always uses the Lahiri ayanamsa, whatever ayanamsa is active."""
+    with A.using_ayanamsa("lahiri"):
+        return _festivals(*a, **k)
 
 
 def _ecl_json(e: Dict) -> Dict:
@@ -421,7 +435,7 @@ def kundli(date: str, time: Optional[str] = None, place: Optional[str] = None, l
     out = {
         "credit": credit_block(), "kind": "kundli", **_warnings(loc), "birth_time_known": not unknown,
         "input": {"name": name, "local_time": meta["local_time"], "utc_time": meta["utc_time"], "place": _loc_block(loc),
-                  "house_system": "whole sign", "ayanamsa": meta["ayanamsa_system"], "ayanamsa_deg": round(meta["ayanamsa"], 5),
+                  "house_system": "whole sign", "ayanamsa": meta["ayanamsa_system"], "ayanamsa_key": meta["ayanamsa_key"], "ayanamsa_deg": round(meta["ayanamsa"], 5),
                   "as_of_for_dasha_and_forecast": A.datetime_from_jd(njd).strftime("%Y-%m-%d")},
         "lagna": {"sign": _sign(lag["sign"]), "degree_in_sign": round(lag["degree"], 4), "nakshatra": _nak(lag["nakshatra"]), "pada": lag["pada"],
                   "meaning": {"en": D.RASHI_TEXT[lag["sign"]][0], "bn": D.RASHI_TEXT[lag["sign"]][1], "hi": HIN.RASHI_TEXT_HI[lag["sign"]]}},
@@ -561,12 +575,14 @@ def report(kind: str, lang: str = "both", **kw) -> str:
         from .report_calendar import render_calendar
         d = resolve_date(kw["date"], loc.calendar, loc.notes) if kw.get("date") else _today(loc)
         _prep(loc, d.year)
-        return render_calendar(d, loc, lang)
+        with A.using_ayanamsa("lahiri"):
+            return render_calendar(d, loc, lang)
     if kind == "festivals":
         from .report_calendar import render_festivals
         y = int(kw["year"]) if kw.get("year") else _today(loc).year
         _prep(loc, y)
-        return render_festivals(y, loc, lang)
+        with A.using_ayanamsa("lahiri"):
+            return render_festivals(y, loc, lang)
     if kind == "kundli":
         unknown = is_unknown_time(kw.get("time"))
         local_dt = make_local_datetime(kw["date"], "12:00" if unknown else kw["time"], loc)

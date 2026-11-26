@@ -1,6 +1,6 @@
 # Saheb Jyotish Sky Engine - Copyright (c) Saheb Mondal
 # Licensed under CC BY-NC-SA 4.0 (see LICENSE and NOTICE). Credit to "Saheb Mondal" must be kept.
-"""Build a Vedic birth chart (rashi chart, whole-sign houses, Lahiri ayanamsa)."""
+"""Build a Vedic birth chart (rashi chart, whole-sign houses; Lahiri ayanamsa by default, others selectable)."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -35,7 +35,7 @@ def _nak_info(lon: float) -> Dict:
 def build_chart(local_dt: datetime, loc: Location, name: str = "") -> Dict:
     utc = local_dt.astimezone(timezone.utc)
     jd = A.julian_day(utc)
-    ay = A.ayanamsa_lahiri(A.jd_to_tt(jd))
+    ay = A.ayanamsa(A.jd_to_tt(jd))
     pos = A.all_positions(jd)
 
     asc = A.ascendant_sidereal(jd, loc.lat, loc.lon)
@@ -72,7 +72,7 @@ def build_chart(local_dt: datetime, loc: Location, name: str = "") -> Dict:
         "meta": {
             "name": name, "local_time": local_dt.isoformat(), "utc_time": utc.isoformat(),
             "jd_ut": jd, "place": loc.name, "lat": loc.lat, "lon": loc.lon, "tz": loc.tz_name,
-            "ayanamsa": ay, "ayanamsa_system": "Lahiri (Chitrapaksha), mean",
+            "ayanamsa": ay, "ayanamsa_system": A.ayanamsa_label(), "ayanamsa_key": A.active_ayanamsa(),
         },
         "lagna": {"sidereal": asc, "sign": lagna_sign, "degree": asc % 30, **_nak_info(asc)},
         "planets": planets,

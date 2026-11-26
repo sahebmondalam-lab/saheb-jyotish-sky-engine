@@ -164,8 +164,8 @@ def render_kundli(chart: Dict, fc: Optional[Dict], lang: str, now_jd: float, loc
           f"স্থান: {meta['place']}  (অক্ষাংশ {meta['lat']:.4f}, দ্রাঘিমা {meta['lon']:.4f})",
           f"स्थान: {meta['place']}  (अक्षांश {meta['lat']:.4f}, देशांतर {meta['lon']:.4f})")
     o.add(f"Ayanamsa: {dms(meta['ayanamsa'])} ({meta['ayanamsa_system']})",
-          f"অয়নাংশ: {dms(meta['ayanamsa'])} (লাহিড়ী/চিত্রপক্ষ)",
-          f"अयनांश: {dms(meta['ayanamsa'])} (लाहिड़ी/चित्रपक्ष)")
+          f"অয়নাংশ: {dms(meta['ayanamsa'])} ({A.ayanamsa_label(None, 1)})",
+          f"अयनांश: {dms(meta['ayanamsa'])} ({A.ayanamsa_label(None, 2)})")
 
     _title(o, "Your core signs", "আপনার মূল রাশি ও নক্ষত্র", "आपकी मुख्य राशियाँ और नक्षत्र")
     moon, sun = pl["Moon"], pl["Sun"]
@@ -191,7 +191,7 @@ def render_kundli(chart: Dict, fc: Optional[Dict], lang: str, now_jd: float, loc
           f"পাশ্চাত্য (সায়ন) রাশি - সূর্য: {RASHI[w['sun']][1]}, চন্দ্র: {RASHI[w['moon']][1]}, লগ্ন: {RASHI[w['ascendant']][1]}",
           f"पाश्चात्य (सायन) राशियाँ - सूर्य: {HIN.h(RASHI[w['sun']])}, चंद्र: {HIN.h(RASHI[w['moon']])}, लग्न: {HIN.h(RASHI[w['ascendant']])}")
 
-    _title(o, "Planet positions (sidereal, Lahiri)", "গ্রহস্থিতি (নিরয়ন, লাহিড়ী)", "ग्रह स्थिति (निरयण, लाहिड़ी)")
+    _title(o, f"Planet positions (sidereal, {A.ayanamsa_short(None, 0)})", f"গ্রহস্থিতি (নিরয়ন, {A.ayanamsa_short(None, 1)})", f"ग्रह स्थिति (निरयण, {A.ayanamsa_short(None, 2)})")
     for g in A.GRAHAS:
         p = pl[g]
         e_en, e_bn, e_hi = [], [], []
@@ -431,16 +431,16 @@ def render_sky(local_dt: datetime, loc: Location, lang: str) -> str:
     utc = local_dt.astimezone(timezone.utc)
     jd = A.julian_day(utc)
     pos = A.all_positions(jd)
-    ay = A.ayanamsa_lahiri(A.jd_to_tt(jd))
+    ay = A.ayanamsa(A.jd_to_tt(jd))
     pc = panchang_at(jd)
     times = day_times(local_dt.date(), loc)
     lt = local_dt.strftime("%Y-%m-%d %H:%M")
 
     o.add(f"SKY at {lt} ({loc.tz_name}) - {loc.name}", f"আকাশের অবস্থা {lt} ({loc.tz_name}) - {loc.name}",
           f"आकाश की स्थिति {lt} ({loc.tz_name}) - {loc.name}")
-    o.add(f"UTC {utc.strftime('%Y-%m-%d %H:%M')}  |  Julian Day {jd:.5f}  |  Ayanamsa (Lahiri) {dms(ay)}",
-          f"UTC {utc.strftime('%Y-%m-%d %H:%M')}  |  জুলিয়ান দিন {jd:.5f}  |  অয়নাংশ (লাহিড়ী) {dms(ay)}",
-          f"UTC {utc.strftime('%Y-%m-%d %H:%M')}  |  जूलियन दिन {jd:.5f}  |  अयनांश (लाहिड़ी) {dms(ay)}")
+    o.add(f"UTC {utc.strftime('%Y-%m-%d %H:%M')}  |  Julian Day {jd:.5f}  |  Ayanamsa ({A.ayanamsa_short(None, 0)}) {dms(ay)}",
+          f"UTC {utc.strftime('%Y-%m-%d %H:%M')}  |  জুলিয়ান দিন {jd:.5f}  |  অয়নাংশ ({A.ayanamsa_short(None, 1)}) {dms(ay)}",
+          f"UTC {utc.strftime('%Y-%m-%d %H:%M')}  |  जूलियन दिन {jd:.5f}  |  अयनांश ({A.ayanamsa_short(None, 2)}) {dms(ay)}")
     _notes(o, loc)
 
     _title(o, "Planets: sidereal (Vedic) and tropical (Western) longitude", "গ্রহ: নিরয়ন (বৈদিক) ও সায়ন (পাশ্চাত্য) দ্রাঘিমা",

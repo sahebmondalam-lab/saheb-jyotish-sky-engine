@@ -12,7 +12,7 @@ from . import api
 from .report import LANGS
 
 
-def _add_place_args(p: argparse.ArgumentParser) -> None:
+def _add_place_args(p: argparse.ArgumentParser, ayanamsa: bool = True) -> None:
     p.add_argument("--place", help="built-in place name, e.g. kolkata, dhaka, delhi (see: jyotish places)")
     p.add_argument("--lat", type=float, help="latitude, north positive")
     p.add_argument("--lon", type=float, help="longitude, EAST positive")
@@ -22,6 +22,9 @@ def _add_place_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lang", choices=LANGS, default="both",
                    help="en | bn | hi | both (en+bn, default) | all (en+bn+hi)")
     p.add_argument("--json", action="store_true", help="machine-readable JSON (for programs and AI assistants)")
+    if ayanamsa:
+        p.add_argument("--ayanamsa", default=None, metavar="NAME",
+                       help="lahiri (default) | krishnamurti (kp) | raman | fagan_bradley; env JYOTISH_AYANAMSA also works")
 
 
 def _dump(obj) -> None:
@@ -66,11 +69,11 @@ def main(argv=None) -> int:
 
     hc = sub.add_parser("calendar", help="Hindu calendar of a day: lunar month (adhika), paksha, tithi, Vikram/Shaka/Kali, samvatsara, ritu, Bengali/Tamil/Malayalam/Odia/National dates, festivals")
     hc.add_argument("--date", default=date.today().isoformat(), help="date, any common form (default today)")
-    _add_place_args(hc)
+    _add_place_args(hc, ayanamsa=False)
 
     fe = sub.add_parser("festivals", help="Hindu festivals, Ekadashi, Purnima, Amavasya and Sankranti dates of a year")
     fe.add_argument("--year", type=int, default=date.today().year)
-    _add_place_args(fe)
+    _add_place_args(fe, ayanamsa=False)
 
     ec = sub.add_parser("eclipses", help="solar and lunar eclipses: a whole year (--year) or the next ones after a date (default today); with a place, also whether visible there")
     ec.add_argument("--year", type=int, default=None)
@@ -123,6 +126,10 @@ def main(argv=None) -> int:
         ap.print_help()
         return 2
     try:
+        import os
+        from . import astro
+        astro.set_ayanamsa("lahiri" if args.cmd in ("calendar", "festivals") else
+                           (getattr(args, "ayanamsa", None) or os.environ.get("JYOTISH_AYANAMSA") or "lahiri"))
         if args.cmd == "places":
             _dump(api.places())
             return 0

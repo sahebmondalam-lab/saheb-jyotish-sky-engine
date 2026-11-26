@@ -146,10 +146,79 @@ def precession_deg(T: float) -> float:
 
 
 def ayanamsa_lahiri(jd_tt: float) -> float:
-    """Mean Lahiri ayanamsa in degrees."""
+    """Mean Lahiri ayanamsa in degrees (always Lahiri, whatever ayanamsa is active)."""
     T = centuries(jd_tt)
     T0 = (LAHIRI_T0_JD - J2000) / 36525.0
     return LAHIRI_AT_T0 + (_PREC_A * (T - T0) + _PREC_B * (T * T - T0 * T0)) / 3600.0
+
+
+# Other ayanamsas: (epoch JD, mean value in degrees at that epoch, English name, Bengali name, Hindi name).
+# Values follow the published Swiss Ephemeris definitions; all drift with the same general precession as Lahiri.
+# Unlike Lahiri they are not checked by this project's tests against a published chart, only for sensible spacing.
+_J1900 = 2415020.0
+AYANAMSAS = {
+    "lahiri": (LAHIRI_T0_JD, LAHIRI_AT_T0, "Lahiri (Chitrapaksha), mean", "লাহিড়ী (চিত্রপক্ষ)", "लाहिड़ी (चित्रपक्ष)"),
+    "krishnamurti": (_J1900, 360.0 - 337.636111, "Krishnamurti (KP), mean", "কৃষ্ণমূর্তি (KP)", "कृष्णमूर्ति (KP)"),
+    "raman": (_J1900, 360.0 - 338.98556, "Raman, mean", "রমন", "रमन"),
+    "fagan_bradley": (2433282.42346, 24.042044444, "Fagan-Bradley, mean", "ফেগান-ব্র্যাডলি", "फ़ेगन-ब्रैडली"),
+}
+_AYANAMSA_ALIASES = {"kp": "krishnamurti", "krishnamurthy": "krishnamurti", "chitrapaksha": "lahiri", "citrapaksha": "lahiri",
+                     "fagan": "fagan_bradley", "fagan-bradley": "fagan_bradley", "faganbradley": "fagan_bradley",
+                     "fb": "fagan_bradley"}
+_ACTIVE_AYANAMSA = ["lahiri"]
+
+
+def normalize_ayanamsa(name) -> str:
+    key = str(name or "lahiri").strip().lower().replace(" ", "_")
+    key = _AYANAMSA_ALIASES.get(key, key)
+    if key not in AYANAMSAS:
+        raise ValueError(f"unknown ayanamsa {name!r}; choose one of: {', '.join(AYANAMSAS)}")
+    return key
+
+
+def set_ayanamsa(name) -> str:
+    """Choose the ayanamsa used for every sidereal result from now on (default: lahiri). Returns its key."""
+    key = normalize_ayanamsa(name)
+    _ACTIVE_AYANAMSA[0] = key
+    return key
+
+
+def active_ayanamsa() -> str:
+    return _ACTIVE_AYANAMSA[0]
+
+
+def ayanamsa_label(key: str = None, lang: int = 0) -> str:
+    """Name of an ayanamsa (lang 0 = English, 1 = Bengali, 2 = Hindi); default the active one."""
+    return AYANAMSAS[key or _ACTIVE_AYANAMSA[0]][2 + lang]
+
+
+def ayanamsa_short(key: str = None, lang: int = 0) -> str:
+    """Short name, e.g. 'Lahiri' / 'লাহিড়ী' / 'लाहिड़ी'."""
+    return ayanamsa_label(key, lang).split(" (")[0].replace(", mean", "")
+
+
+class using_ayanamsa:
+    """with using_ayanamsa("krishnamurti"): ...  (restores the previous choice afterwards)"""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        self._prev = _ACTIVE_AYANAMSA[0]
+        set_ayanamsa(self.name)
+        return self
+
+    def __exit__(self, *exc):
+        _ACTIVE_AYANAMSA[0] = self._prev
+        return False
+
+
+def ayanamsa(jd_tt: float, system: str = None) -> float:
+    """Mean ayanamsa in degrees for the active (or the given) system."""
+    t0_jd, at_t0 = AYANAMSAS[normalize_ayanamsa(system) if system else _ACTIVE_AYANAMSA[0]][:2]
+    T = centuries(jd_tt)
+    T0 = (t0_jd - J2000) / 36525.0
+    return at_t0 + (_PREC_A * (T - T0) + _PREC_B * (T * T - T0 * T0)) / 3600.0
 
 
 # ----------------------------------------------------------------- Keplerian elements (JPL, 1800-2050)
@@ -311,7 +380,7 @@ def tropical_longitude(name: str, jd_ut: float) -> float:
 
 def sidereal_longitude(name: str, jd_ut: float) -> float:
     jd_tt = jd_to_tt(jd_ut)
-    return norm360(tropical_longitude(name, jd_ut) - ayanamsa_lahiri(jd_tt))
+    return norm360(tropical_longitude(name, jd_ut) - ayanamsa(jd_tt))
 
 
 def daily_speed(name: str, jd_ut: float) -> float:
@@ -322,7 +391,7 @@ def daily_speed(name: str, jd_ut: float) -> float:
 
 
 def all_positions(jd_ut: float) -> Dict[str, dict]:
-    ay = ayanamsa_lahiri(jd_to_tt(jd_ut))
+    ay = ayanamsa(jd_to_tt(jd_ut))
     out = {}
     for g in GRAHAS:
         trop = tropical_longitude(g, jd_ut)
@@ -362,7 +431,7 @@ def midheaven_tropical(jd_ut: float, lon_east: float) -> float:
 
 
 def ascendant_sidereal(jd_ut: float, lat: float, lon_east: float) -> float:
-    ay = ayanamsa_lahiri(jd_to_tt(jd_ut))
+    ay = ayanamsa(jd_to_tt(jd_ut))
     return norm360(ascendant_tropical(jd_ut, lat, lon_east) - ay)
 
 
